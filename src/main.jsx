@@ -14,6 +14,8 @@ import SearchHighlightTable from './question10-search-highlight/SearchHighlightT
 import CustomHooksDemo from './question11-custom-hooks/CustomHooksDemo.jsx'; // Question 11
 import MemoCallbackDemo from './question12-useMemo-useCallback/MemoCallbackDemo.jsx'; // Question 12
 import ThrottleDebounceDemo from './question13-throttle-debounce/ThrottleDebounceDemo.jsx'; // Question 13
+import { MACHINE_CODING } from './machine-coding/index.js'; // Questions 36 to 55
+import { ADVANCED } from './advanced/index.js'; // Questions 81 to 95
 import './index.css';
 
 // Simple hash-based switcher so each question stays independent.
@@ -32,6 +34,8 @@ const QUESTIONS = {
   '#q11': { label: 'Q11: Custom hooks', Component: CustomHooksDemo },
   '#q12': { label: 'Q12: useMemo & useCallback', Component: MemoCallbackDemo },
   '#q13': { label: 'Q13: Throttle vs Debounce', Component: ThrottleDebounceDemo },
+  ...MACHINE_CODING,
+  ...ADVANCED,
 };
 
 function Root() {

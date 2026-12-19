@@ -1,98 +1,60 @@
-import { useEffect, useState } from 'react';
-import TodoForm from './TodoForm.jsx';
-import TodoItem from './TodoItem.jsx';
+import { useState } from 'react';
 
-const FILTERS = {
-  all: () => true,
-  active: (t) => !t.completed,
-  completed: (t) => t.completed,
-};
+export default function TodoApp() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState('');
 
-const STORAGE_KEY = 'todos';
-
-export default function App() {
-  // Lazy initializer: read localStorage only once, on first render
-  const [todos, setTodos] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
-    } catch {
-      return [];
-    }
-  });
-  const [filter, setFilter] = useState('all');
-
-  // Persist whenever todos change
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  }, [todos]);
-
-  // Always use functional updates + immutable patterns
-  const addTodo = (text) =>
-    setTodos((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), text, completed: false },
+  const addTodo = (e) => {
+    e.preventDefault(); // stop the form from reloading the page
+    if (!text.trim()) return;
+    setTodos([
+      ...todos,
+      { id: crypto.randomUUID(), text: text.trim(), completed: false },
     ]);
+    setText('');
+  };
 
+  // Never mutate state: map/filter return new arrays
   const toggleTodo = (id) =>
-    setTodos((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+    setTodos(
+      todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
 
-  const editTodo = (id, text) =>
-    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, text } : t)));
+  const deleteTodo = (id) => setTodos(todos.filter((t) => t.id !== id));
 
-  const deleteTodo = (id) =>
-    setTodos((prev) => prev.filter((t) => t.id !== id));
-
-  const clearCompleted = () =>
-    setTodos((prev) => prev.filter((t) => !t.completed));
-
-  // Derived state — computed, not stored
-  const visibleTodos = todos.filter(FILTERS[filter]);
+  // Derived from todos, so it doesn't need its own state
   const remaining = todos.filter((t) => !t.completed).length;
 
   return (
     <main className="app">
       <h1>Todos</h1>
-      <TodoForm onAdd={addTodo} />
 
-      {todos.length === 0 ? (
-        <p className="empty">Nothing to do yet 🎉</p>
-      ) : (
-        <ul className="list">
-          {visibleTodos.map((todo) => (
-            <TodoItem
-              key={todo.id}
-              todo={todo}
-              onToggle={toggleTodo}
-              onEdit={editTodo}
-              onDelete={deleteTodo}
+      <form onSubmit={addTodo} className="form">
+        {/* Controlled input: React state holds the value */}
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="What needs to be done?"
+        />
+        <button type="submit">Add</button>
+      </form>
+
+      <ul className="list">
+        {todos.map((todo) => (
+          // Stable id as key, not the array index
+          <li key={todo.id} className={`item ${todo.completed ? 'done' : ''}`}>
+            <input
+              type="checkbox"
+              checked={todo.completed}
+              onChange={() => toggleTodo(todo.id)}
             />
-          ))}
-        </ul>
-      )}
+            <span className="text">{todo.text}</span>
+            <button onClick={() => deleteTodo(todo.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
 
-      {todos.length > 0 && (
-        <footer className="footer">
-          <span>
-            {remaining} item{remaining !== 1 && 's'} left
-          </span>
-          <div className="filters">
-            {Object.keys(FILTERS).map((f) => (
-              <button
-                key={f}
-                className={f === filter ? 'active' : ''}
-                onClick={() => setFilter(f)}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-          <button onClick={clearCompleted} disabled={remaining === todos.length}>
-            Clear completed
-          </button>
-        </footer>
-      )}
+      <p>{remaining} left</p>
     </main>
   );
 }

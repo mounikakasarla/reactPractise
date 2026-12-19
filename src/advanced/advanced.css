@@ -1,0 +1,17 @@
+/* Q82 tabs */
+.tab[aria-selected='true'] { border-color: #2563eb; color: #2563eb; font-weight: 600; }
+
+/* Q83: the same headless hook, two looks */
+.swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+.swatch.active { border-color: #111; }
+
+/* Q92 design tokens: components use the names, themes change the values */
+.ds { --ds-primary: #1d4ed8; --ds-on-primary: #fff; --ds-danger: #b91c1c; --ds-text: #111827; --ds-surface: #fff; --ds-radius: 8px; padding: 16px; border-radius: 8px; background: var(--ds-surface); color: var(--ds-text); }
+.ds[data-theme='dark'] { --ds-primary: #93c5fd; --ds-on-primary: #111827; --ds-danger: #f87171; --ds-text: #f9fafb; --ds-surface: #1f2937; }
+.ds-button { display: inline-flex; gap: 8px; align-items: center; border: 1px solid transparent; border-radius: var(--ds-radius); font: inherit; text-decoration: none; cursor: pointer; }
+.ds-button.primary { background: var(--ds-primary); color: var(--ds-on-primary); }
+.ds-button.outline { background: transparent; color: var(--ds-text); border-color: currentColor; }
+.ds-button.danger { background: var(--ds-danger); color: var(--ds-surface); }
+.ds-button.sm { padding: 4px 10px; font-size: 14px; }
+.ds-button.md { padding: 8px 16px; font-size: 16px; }
+.ds-button[aria-disabled='true'] { opacity: .6; cursor: not-allowed; }
